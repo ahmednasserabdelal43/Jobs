@@ -2,13 +2,15 @@ import json, os, re, urllib.request, datetime
 
 KEY = os.environ["JOOBLE_KEY"]
 PLACES = ["Egypt", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman", "Bahrain", "Jordan", "Morocco", "Iraq"]
-WANT = re.compile(r"\bsoc\b|cyber|security (analyst|operations|monitoring)|information security|network security|incident response|blue team", re.I)
+WANT = re.compile(r"\bsoc\b|cyber|security (analyst|operations|monitoring|engineer|specialist|officer|administrator|consultant)|أمن (المعلومات|سيبراني|الشبكات)|الأمن السيبراني|information security|network security|incident response|blue team", re.I)
 SKIP = re.compile(r"senior|\bsr\b|lead|manager|head|director|principal|architect|\bl3\b|tier ?3|sales|guard", re.I)
 TRAIN = re.compile(r"\bintern(ship)?\b|trainee|training program", re.I)
 
 jobs, ok = {}, 0
-# "" = any country (used for internships)
-searches = [(k, p) for p in PLACES for k in ("SOC analyst", "cyber security intern")] + [("cyber security internship", ""), ("SOC intern", "")]
+# One keyword per day saves the API quota; jobs.xlsx keeps everything found on earlier days.
+KEYWORDS = ["SOC analyst", "cyber security", "information security", "network security", "security operations"]
+today_kw = KEYWORDS[datetime.date.today().toordinal() % len(KEYWORDS)]
+searches = [(today_kw, p) for p in PLACES] + [("cyber security internship", ""), ("SOC intern", "")]
 for keywords, place in searches:
     body = json.dumps({"keywords": keywords, "location": place}).encode()
     req = urllib.request.Request(f"https://jooble.org/api/{KEY}", body, {"Content-Type": "application/json"})
