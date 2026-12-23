@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وظائف وتدريبات SOC</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ff;--card:#fff;--ink:#221b44;--mut:#635d85;--acc:#6d3df5;--on:#fff;--line:#e2dcfb;--gold:#ffb02e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#120f24;--card:#1d1938;--ink:#f1efff;--mut:#aca6d0;--acc:#a98bff;--on:#170f38;--line:#342d5e;--gold:#ffc24d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{background:linear-gradient(120deg,#6d3df5,#d6338a 55%,#f2703f);color:#fff;padding:40px 16px}
+header div,main{max-width:780px;margin:auto}main{padding:20px 16px}h1{margin:0;font-size:1.8rem}header p{margin:4px 0 0;opacity:.8}
+input,textarea,select,button,.btn{font:inherit;padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input,textarea{width:100%;margin:4px 0 12px}input[type=checkbox]{width:auto;margin:0;accent-color:var(--acc)}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[aria-pressed=true],.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+details,article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:700}article h3{margin:0;font-size:1.1rem}small{color:var(--mut)}
+progress{width:100%;height:6px;accent-color:var(--acc)}
+#tabs button{flex:1}.go{background:linear-gradient(120deg,#6d3df5,#c92f87);color:#fff;border:0}
+article{border-inline-start:5px solid var(--acc)}article:nth-child(3n+2){border-inline-start-color:#e0468f}article:nth-child(3n){border-inline-start-color:#12a594}
+</style></head><body>
+<header><div><h1>وظائف وتدريبات SOC</h1><p>فرص المستوى الأول والثاني في مكان واحد</p></div></header><main>
+<small id="stamp"></small>
+<details id="me"><summary>👤 بياناتي ورسالة التقديم (اضغط هنا)</summary>
+<p><label>إيميلك<input id="mail" type="email" dir="ltr"></label><label>رقم موبايلك<input id="phone" type="tel" dir="ltr"></label><label>رسالة التقديم</label></p>
+<textarea id="msg" rows="11" dir="ltr"></textarea><button id="reset">رجّع الأصلية</button></details>
+<div class="row" id="tabs"></div>
+<input type="search" id="q" placeholder="ابحث: دولة، شركة، مسمى">
+<div class="row"><select id="f"><option value="all">الكل</option><option value="email">له إيميل</option><option value="no">لم أقدم</option></select><span id="count"></span></div>
+<progress id="bar" value="0" max="1"></progress>
+<div class="row" id="links"></div>
+<div id="list"></div>
+</main><script>
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const ORIG=`Hello {company} team,
+
+I am applying for a Junior SOC Analyst (Tier 1) role. I am a Software Engineering student (expected 2027) with training in security operations and network security. I completed SEC450 GSOC Prep and passed the Fortinet NSE 4 (FortiOS 7.6 Administrator) exam. My lab projects include Nmap reconnaissance and testing XSS and SQL Injection with Burp Suite on intentionally vulnerable applications. I also use Python for scripting. I would welcome the chance to discuss how I can support your security team. My CV is attached.
+
+Best regards,
+Ahmed Nasser Abdelal`;
+let data={jobs:[],companies:[]},tab="jobs",done=get("done",{});
+for(const [id,d] of [["mail",""],["phone",""],["msg",ORIG]]){$(id).value=get(id,d);$(id).oninput=()=>{set(id,$(id).value);render()}}
+$("reset").onclick=()=>{$("msg").value=ORIG;set("msg",ORIG);render()};
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const safe=u=>/^https?:\/\//.test(u)?u:"#";
+const link=(t,u,c="btn")=>el("a",{textContent:t,href:safe(u),target:"_blank",rel:"noopener",className:c});
+const copy=(t,s)=>{const b=el("button",{textContent:t});b.onclick=()=>navigator.clipboard.writeText(s).then(()=>b.textContent="تم النسخ");return b};
+const TABS={jobs:"الوظائف",train:"التدريبات",companies:"شركات للمراسلة"};
+function render(){
+ $("tabs").replaceChildren(...Object.entries(TABS).map(([k,v])=>{const b=el("button",{textContent:v});b.setAttribute("aria-pressed",k==tab);b.onclick=()=>{tab=k;render()};return b}));
+ const all=tab=="companies"?data.companies:data.jobs.filter(j=>(j.type=="train")==(tab=="train"));
+ const q=$("q").value.toLowerCase(),f=$("f").value;
+ const show=all.filter(x=>JSON.stringify(x).toLowerCase().includes(q)&&(f!="email"||x.email)&&(f!="no"||!done[x.url]));
+ const n=all.filter(x=>done[x.url]).length;
+ $("count").textContent=`قدمت على ${n} من ${all.length}`;$("bar").max=all.length||1;$("bar").value=n;
+ const kw=tab=="train"?"SOC cybersecurity internship":"SOC analyst";
+ const li=(c)=>"https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(kw)+"&location="+encodeURIComponent(c);
+ $("links").replaceChildren("بحث مباشر:",...["Egypt","Saudi Arabia","United Arab Emirates","Qatar","Jordan","Worldwide"].map(c=>link(c,li(c))));
+ $("list").replaceChildren(...show.map(x=>{
+  const name=x.company||x.title,body=$("msg").value.replaceAll("{company}",name)+"\n"+$("phone").value+"\n"+$("mail").value;
+  const box=el("input",{type:"checkbox",checked:!!done[x.url]});
+  box.onchange=()=>{done[x.url]=box.checked;set("done",done);render()};
+  const acts=el("div",{className:"row"});
+  if(x.email){const g="https://mail.google.com/mail/?"+new URLSearchParams({authuser:$("mail").value,view:"cm",fs:1,to:x.email,su:"Junior SOC Analyst application - Ahmed Nasser",body});
+   acts.append(link("قدّم بالإيميل",g,"btn go"),copy("انسخ الإيميل",x.email),link("المصدر",x.url))}
+  else acts.append(link("افتح الإعلان",x.url,"btn go"),copy("انسخ الرسالة",body));
+  acts.append(el("label",{},box," قدمت"));
+  return el("article",{},el("h3",{textContent:x.title||x.company,dir:"auto"}),el("small",{textContent:[x.company,x.location,x.date].filter(Boolean).join("، ")}),acts)}));
+ if(!show.length)$("list").append("لا توجد نتائج هنا بعد. استخدم أزرار البحث المباشر.");
+}
+$("q").oninput=$("f").onchange=render;
+const load=f=>fetch(f,{cache:"no-store"}).then(r=>r.json());
+if(!$("mail").value)$("me").open=true;
+load("companies.json").then(c=>{data.companies=c;render()}).catch(()=>{});
+load("jobs.json").then(d=>{data.jobs=d.jobs;$("stamp").textContent=d.updated?"آخر تحديث: "+d.updated:"لم يعمل التحديث التلقائي بعد";render()}).catch(()=>{});
+render();
+</script></body></html>
